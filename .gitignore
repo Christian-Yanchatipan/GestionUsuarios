@@ -1,0 +1,17 @@
+# Archivos generados
+/target/
+/build/
+/bin/
+*.class
+*.war
+# Espacio de trabajo y configuración local
+.metadata/
+Servers/
+*.launch
+.env
+.env.*
+!.env.example
+**/db.properties
+**/db.local.properties
+.DS_Store
+Thumbs.db
