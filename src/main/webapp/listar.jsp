@@ -10,8 +10,7 @@
 <body>
 	<h1>Gestion de Usuarios - Listar</h1>
 
-	<p>Base JDBC: el listado SQL todavía está pendiente.</p>
-	<%-- TODO Christian: quitar el aviso cuando el SELECT esté implementado. --%>
+	
 	<%-- TODO Jorge: habilitar el enlace hacia CrearPersona. --%>
 	<a href="">Nueva Persona</a>
 	<table>
@@ -25,6 +24,12 @@
 			</tr>
 		</thead>
 		<tbody> 
+		<c:if test="${empty personas}">
+		    <tr>
+		        <td colspan="5">No hay personas registradas</td>
+		    </tr>
+		</c:if>
+		
 		<c:forEach items="${personas}" var="p">
 			<tr> 
 				<td>${p.id}</td>

@@ -1,8 +1,13 @@
 package clases;
 
 import java.io.Serializable;
-import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 
 public class Persona implements Serializable {
 
@@ -59,13 +64,30 @@ public class Persona implements Serializable {
 	}
 	
 	// Operaciones CRUD sobre Persona (JDBC)
-    // Cada integrante sustituye únicamente el cuerpo de sus métodos.
+	public static List<Persona> listar() throws SQLException{
 
-    public static List<Persona> listar() throws SQLException {
-        // TODO Christian: SELECT de Persona y conversión a List<Persona>.
-        // Temporal: permite abrir listar.jsp mientras se implementa el SELECT.
-        return List.of();
-    }
+	    List<Persona> personas = new ArrayList<Persona>();
+
+	    String sql = "SELECT id, cedula, nombre, apellido FROM Persona ORDER BY id";
+
+	    try (Connection conexion = Conexion.getConexion();
+	         PreparedStatement sentencia = conexion.prepareStatement(sql);
+	         ResultSet resultado = sentencia.executeQuery()){
+
+	        while (resultado.next()){
+
+	            Integer id = resultado.getInt("id");
+	            String cedula = resultado.getString("cedula");
+	            String nombre = resultado.getString("nombre");
+	            String apellido = resultado.getString("apellido");
+
+	            Persona persona = new Persona(id, cedula, nombre, apellido);
+
+	            personas.add(persona);
+	        }
+	    }
+	    return personas;
+	}
 
     public static Persona getById(Integer id) throws SQLException {
         // TODO Mau: SELECT WHERE id = ?; devolver null si no existe.
