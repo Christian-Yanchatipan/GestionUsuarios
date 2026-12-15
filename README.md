@@ -1,60 +1,183 @@
-# GestionUsuarios — Laboratorio 4: JDBC
+# Gestión de Usuarios con JDBC
 
-Base inicial de trabajo del equipo. **El CRUD con MySQL todavía no está implementado.**
-Se conserva el MVC de clase: modelo `Persona`, controladores Servlet y vistas JSP.
-Entrega: URL del repositorio, hasta el 16 de diciembre de 2026 a las 11h00 (Ecuador).
+## Laboratorio 4: Implementación de Gestión de Usuarios con JDBC
 
-## Requisitos y configuración inicial (Christian ampliará esta guía)
+Proyecto académico de la asignatura de Aplicaciones Web, desarrollado utilizando el patrón de arquitectura MVC y JDBC para la gestión de usuarios mediante una base de datos MySQL.
 
-- JDK 21, Eclipse IDE para Enterprise Java/Web, Maven, Apache Tomcat 10.1 y MySQL Server 8.x.
-- Ejecutar `sql/gestion_usuarios.sql` con MySQL Workbench o el cliente `mysql`.
-  Jorge debe revisar y acordar el esquema definitivo antes de que todos implementen SQL.
-- Importar la carpeta del repositorio en Eclipse: File > Import > Maven > Existing Maven Projects.
-  Seleccionar la carpeta que contiene `pom.xml`. Configurar Tomcat 10.1 en Servers y ejecutar Maven > Update Project.
-- Configurar variables de entorno en la configuración de ejecución de Tomcat (Open Launch Configuration > Environment) y en la ejecución Java de prueba, si se usa:
+## Integrantes
 
-| Variable | Valor de ejemplo local |
+| Integrante | Responsabilidad |
 |---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/gestion_usuarios` |
-| `DB_USER` | usuario local con permisos de SELECT, INSERT, UPDATE y DELETE sobre `gestion_usuarios.Persona` |
-| `DB_PASSWORD` | contraseña local; no se sube a Git |
+| Jorge | Crear usuarios |
+| Christian | Listar usuarios |
+| Mau | Actualizar usuarios |
+| Piero | Eliminar usuarios |
 
-Por comodidad de laboratorio, sin variables se intenta conectar a localhost como `root` sin contraseña. Configurar las credenciales reales de cada equipo; se recomienda un usuario dedicado con permisos limitados. No escribir contraseñas en el código ni compartirlas en Git. Reiniciar Tomcat tras modificar su entorno.
+## Tecnologías utilizadas
 
-Ejecutar `Conexion.java` como Java Application para comprobar la conexión (la prueba no ejecuta el CRUD). Luego Run on Server y abrir `http://localhost:8080/GestionUsuarios/listar` (ajustar el puerto/contexto si difieren). La base muestra una lista vacía provisional y un aviso hasta que Christian implemente SELECT. No se guardan datos en memoria; las otras operaciones lanzan una excepción de pendiente si se invocan.
+- Java 21
+- Eclipse IDE for Enterprise Java and Web Developers
+- Apache Tomcat 10.1
+- Maven
+- Jakarta Servlets
+- JSP
+- JSTL
+- JDBC
+- MySQL Server 8.0
+- MySQL Connector/J 9.5.0
+- MySQL Workbench (opcional)
+- Git y GitHub
 
-## Contrato común
+## Arquitectura MVC
 
-Tabla `Persona`, respetar mayúscula inicial en todas las consultas (especialmente Linux).
-El id lo genera MySQL (`AUTO_INCREMENT`); cédula es texto para conservar ceros iniciales.
-La longitud de los campos y la ausencia de restricción UNIQUE en la cédula son propuestas a acordar; no se exige una validación de dígito verificador en la base inicial.
+El proyecto utiliza el patrón Modelo-Vista-Controlador (MVC), separando la lógica de negocio, la presentación y el procesamiento de las peticiones HTTP.
 
-Usar `Conexion.getConexion()`, `PreparedStatement`, parámetros `?` y `try-with-resources` en cada método de `Persona.java`. No compartir una conexión estática. Los métodos propagan `SQLException`; el servlet debe manejarla. El controlador recibe los parámetros, llama al modelo y envía la respuesta a la vista. No escribir SQL en JSP ni en los servlets.
+- **Modelo:** la clase `Persona.java` contiene los atributos de las personas y los métodos para realizar las operaciones CRUD mediante JDBC.
+- **Vista:** los archivos JSP permiten presentar la información y recibir datos del usuario.
+- **Controlador:** los Servlets reciben las peticiones HTTP, se comunican con el modelo y envían la información a las vistas.
+- **Conexión:** la clase `Conexion.java` permite establecer la comunicación con MySQL mediante JDBC.
 
-| Método en Persona | Comportamiento acordado para implementar |
-|---|---|
-| `listar()` | Devuelve lista; vacía si no hay filas. |
-| `getById(Integer id)` | Devuelve Persona o null si no existe. |
-| `crear(Persona p)` | INSERT de cedula, nombre, apellido; no incluir id. |
-| `update(Persona p)` | UPDATE por id; true si existe, false si no existe. No tratar los datos idénticos como inexistencia. |
-| `eliminar(Integer id)` | DELETE por id; true si elimina una fila, false si no existe. |
+## Requisitos previos
 
-## Distribución y ramas
+Antes de ejecutar el proyecto, se debe disponer de:
 
-| Integrante | Rama | Archivos/operaciones a cargo |
+- JDK 21.
+- Eclipse IDE for Enterprise Java and Web Developers.
+- Apache Tomcat 10.1.
+- MySQL Server 8.0.
+- Git.
+
+## Instalación y configuración
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/Christian-Yanchatipan/GestionUsuarios.git
+cd GestionUsuarios
+```
+
+### 2. Crear la base de datos
+
+Abrir MySQL Workbench o cualquier cliente MySQL y ejecutar el script ubicado en:
+
+```text
+sql/gestion_usuarios.sql
+```
+
+El script crea la base de datos `gestion_usuarios` y la tabla `Persona`.
+
+La estructura acordada de la tabla es:
+
+| Campo | Tipo | Restricciones |
 |---|---|---|
-| Jorge | `feature/crear-usuario` | `Persona.crear`, `CrearPersona.java`, `crear.jsp`, enlace Nueva Persona de `listar.jsp`, revisión del SQL. Validar campos obligatorios y comprobar INSERT. |
-| Christian | `feature/listar-usuarios` | `Persona.listar`, `GestionUsuarios.java`, `listar.jsp` (tabla y aviso provisional), README definitivo. Probar tabla vacía y registros persistidos. |
-| Mau | `feature/actualizar-usuario` | `Persona.getById`, `Persona.update`, `ActualizarPersona.java`, `actualizar.jsp`. Validar campos editables y avisar si el id no existe. |
-| Piero | `feature/eliminar-usuario` | `Persona.eliminar`, `EliminarPersona.java`, vista de confirmación o enlace de eliminar en `listar.jsp`. Confirmar antes de borrar, POST para ejecutar DELETE, comprobar si no existe. |
+| id | INT | PRIMARY KEY, AUTO_INCREMENT |
+| cedula | VARCHAR(10) | NOT NULL, UNIQUE |
+| nombre | VARCHAR(100) | NOT NULL |
+| apellido | VARCHAR(100) | NOT NULL |
 
-Cada rama parte del mismo commit de base en `main`. Abrir un Pull Request por integrante. No reemplazar `Persona.java` ni `listar.jsp` completos: modificar solamente el método o bloque asignado. Actualizar la rama con `main` antes de integrar y revisar los conflictos juntos.
+El identificador de cada persona se genera automáticamente mediante MySQL.
 
-## Comprobación final (pendiente)
+### 3. Importar el proyecto en Eclipse
 
-- [ ] Crear con datos válidos, rechazar campos obligatorios vacíos.
-- [ ] Listar desde MySQL, incluso sin registros.
-- [ ] Actualizar solamente el id solicitado y avisar si no existe.
-- [ ] Confirmar antes de eliminar, borrar solamente el id solicitado y avisar si no existe.
-- [ ] Reiniciar Tomcat y verificar persistencia de los registros en MySQL.
-- [ ] Probar las cuatro operaciones después de integrar ramas y revisar que el script SQL esté en main.
+1. Abrir Eclipse.
+2. Seleccionar File > Import.
+3. Seleccionar Maven > Existing Maven Projects.
+4. Seleccionar la carpeta del repositorio.
+5. Presionar Finish.
+6. Hacer clic derecho sobre el proyecto.
+7. Seleccionar Maven > Update Project.
+
+Maven descargará automáticamente las dependencias necesarias, incluyendo el conector JDBC de MySQL.
+
+### 4. Configurar Apache Tomcat
+
+1. Abrir la pestaña Servers de Eclipse.
+2. Agregar un servidor Apache Tomcat v10.1.
+3. Seleccionar el directorio de instalación de Tomcat.
+4. Agregar el proyecto GestionUsuarios al servidor.
+
+### 5. Configurar las credenciales de MySQL
+
+La clase `Conexion.java` utiliza variables de entorno para evitar almacenar contraseñas directamente en el código fuente.
+
+En Eclipse:
+
+1. Abrir la pestaña Servers.
+2. Hacer doble clic sobre el servidor Tomcat.
+3. Seleccionar Open launch configuration.
+4. Abrir la pestaña Environment.
+5. Agregar las siguientes variables:
+
+| Variable | Valor |
+|---|---|
+| DB_URL | jdbc:mysql://localhost:3306/gestion_usuarios |
+| DB_USER | Usuario local de MySQL |
+| DB_PASSWORD | Contraseña local de MySQL |
+
+Se puede utilizar un usuario de MySQL con permisos SELECT, INSERT, UPDATE y DELETE sobre la base de datos del proyecto.
+
+Guardar los cambios y reiniciar Tomcat.
+
+Las credenciales son propias de cada equipo y no deben subirse al repositorio.
+
+### 6. Comprobar la conexión JDBC
+
+Opcionalmente, se puede ejecutar la clase `Conexion.java` como Java Application, configurando las mismas variables de entorno en Run Configurations.
+
+Si la conexión es correcta, la consola mostrará:
+
+```text
+Conexion MySQL: true
+```
+
+### 7. Ejecutar la aplicación
+
+Hacer clic derecho sobre el proyecto y seleccionar:
+
+Run As > Run on Server
+
+Seleccionar Apache Tomcat e ingresar desde el navegador a:
+
+```text
+http://localhost:8080/GestionUsuarios/
+```
+
+Para acceder directamente al listado:
+
+```text
+http://localhost:8080/GestionUsuarios/listar
+```
+
+## Operaciones CRUD
+
+| Operación | Sentencia SQL | Método del modelo |
+|---|---|---|
+| Crear | INSERT | crear() |
+| Listar | SELECT | listar() |
+| Actualizar | UPDATE | update() |
+| Eliminar | DELETE | eliminar() |
+
+El objetivo del sistema es almacenar de manera persistente los registros en MySQL, sustituyendo el almacenamiento temporal mediante listas en memoria.
+
+## Organización de ramas
+
+| Rama | Responsabilidad |
+|---|---|
+| main | Integración del proyecto |
+| feature/crear-usuario | Crear usuarios |
+| feature/listar-usuarios | Listar usuarios |
+| feature/actualizar-usuario | Actualizar usuarios |
+| feature/eliminar-usuario | Eliminar usuarios |
+
+## Pruebas del listado
+
+Durante el desarrollo se realizaron las siguientes comprobaciones:
+
+- Conexión de Java con MySQL mediante JDBC.
+- Recuperación de registros mediante SELECT.
+- Visualización de personas mediante JSP y JSTL.
+- Funcionamiento del listado cuando la tabla Persona está vacía.
+
+## Repositorio
+
+https://github.com/Christian-Yanchatipan/GestionUsuarios
