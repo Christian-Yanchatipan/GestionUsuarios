@@ -12,8 +12,7 @@
 
 	<p>Base JDBC: el listado SQL todavía está pendiente.</p>
 	<%-- TODO Christian: quitar el aviso cuando el SELECT esté implementado. --%>
-	<%-- TODO Jorge: habilitar el enlace hacia CrearPersona. --%>
-	<a href="">Nueva Persona</a>
+	<a href="CrearPersona">Nueva Persona</a>
 	<table>
 		<thead> 
 			<tr> 
