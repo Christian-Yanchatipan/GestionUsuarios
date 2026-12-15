@@ -100,8 +100,14 @@ public class Persona implements Serializable {
     }
 
     public static void crear(Persona p) throws SQLException {
-        // TODO Jorge: INSERT sin id (MySQL genera el id).
-        throw new UnsupportedOperationException("Pendiente: crear persona");
+        String sentenciaSQL = "INSERT INTO Persona (cedula, nombre, apellido) VALUES (?, ?, ?)";
+        try (Connection conexion = Conexion.getConexion();
+             PreparedStatement consulta = conexion.prepareStatement(sentenciaSQL)) {
+            consulta.setString(1, p.getCedula());
+            consulta.setString(2, p.getNombre());
+            consulta.setString(3, p.getApellido());
+            consulta.executeUpdate();
+        }
     }
 
     public static boolean eliminar(Integer id) throws SQLException {

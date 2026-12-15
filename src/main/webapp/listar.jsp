@@ -10,9 +10,7 @@
 <body>
 	<h1>Gestion de Usuarios - Listar</h1>
 
-	
-	<%-- TODO Jorge: habilitar el enlace hacia CrearPersona. --%>
-	<a href="">Nueva Persona</a>
+	<a href="CrearPersona">Nueva Persona</a>
 	<table>
 		<thead> 
 			<tr> 
