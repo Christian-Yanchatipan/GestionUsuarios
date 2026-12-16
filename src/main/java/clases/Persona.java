@@ -12,16 +12,16 @@ import java.sql.SQLException;
 public class Persona implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	
+
 	private Integer id;
 	private String cedula;
 	private String nombre;
 	private String apellido;
-	
+
 	public Persona() {
-		
+
 	}
-	
+
 	public Persona(Integer id, String cedula, String nombre, String apellido) {
 		super();
 		this.id = id;
@@ -29,7 +29,7 @@ public class Persona implements Serializable {
 		this.nombre = nombre;
 		this.apellido = apellido;
 	}
-	
+
 	public Integer getId() {
 		return id;
 	}
@@ -62,56 +62,60 @@ public class Persona implements Serializable {
 	public String toString() {
 		return "Persona [id=" + id + ", cedula=" + cedula + ", nombre=" + nombre + ", apellido=" + apellido + "]";
 	}
-	
+
 	// Operaciones CRUD sobre Persona (JDBC)
 	public static List<Persona> listar() throws SQLException{
 
-	    List<Persona> personas = new ArrayList<Persona>();
+		List<Persona> personas = new ArrayList<Persona>();
 
-	    String sql = "SELECT id, cedula, nombre, apellido FROM Persona ORDER BY id";
+		String sql = "SELECT id, cedula, nombre, apellido FROM Persona ORDER BY id";
 
-	    try (Connection conexion = Conexion.getConexion();
-	         PreparedStatement sentencia = conexion.prepareStatement(sql);
-	         ResultSet resultado = sentencia.executeQuery()){
+		try (Connection conexion = Conexion.getConexion();
+			 PreparedStatement sentencia = conexion.prepareStatement(sql);
+			 ResultSet resultado = sentencia.executeQuery()){
 
-	        while (resultado.next()){
+			while (resultado.next()){
 
-	            Integer id = resultado.getInt("id");
-	            String cedula = resultado.getString("cedula");
-	            String nombre = resultado.getString("nombre");
-	            String apellido = resultado.getString("apellido");
+				Integer id = resultado.getInt("id");
+				String cedula = resultado.getString("cedula");
+				String nombre = resultado.getString("nombre");
+				String apellido = resultado.getString("apellido");
 
-	            Persona persona = new Persona(id, cedula, nombre, apellido);
+				Persona persona = new Persona(id, cedula, nombre, apellido);
 
-	            personas.add(persona);
-	        }
-	    }
-	    return personas;
+				personas.add(persona);
+			}
+		}
+		return personas;
 	}
 
-    public static Persona getById(Integer id) throws SQLException {
-        // TODO Mau: SELECT WHERE id = ?; devolver null si no existe.
-        throw new UnsupportedOperationException("Pendiente: buscar persona");
-    }
+	public static Persona getById(Integer id) throws SQLException {
+		// TODO Mau: SELECT WHERE id = ?; devolver null si no existe.
+		throw new UnsupportedOperationException("Pendiente: buscar persona");
+	}
 
-    public static boolean update(Persona p) throws SQLException {
-        // TODO Mau: UPDATE WHERE id = ?; true si existe, false si no existe.
-        throw new UnsupportedOperationException("Pendiente: actualizar persona");
-    }
+	public static boolean update(Persona p) throws SQLException {
+		// TODO Mau: UPDATE WHERE id = ?; true si existe, false si no existe.
+		throw new UnsupportedOperationException("Pendiente: actualizar persona");
+	}
 
-    public static void crear(Persona p) throws SQLException {
-        String sentenciaSQL = "INSERT INTO Persona (cedula, nombre, apellido) VALUES (?, ?, ?)";
-        try (Connection conexion = Conexion.getConexion();
-             PreparedStatement consulta = conexion.prepareStatement(sentenciaSQL)) {
-            consulta.setString(1, p.getCedula());
-            consulta.setString(2, p.getNombre());
-            consulta.setString(3, p.getApellido());
-            consulta.executeUpdate();
-        }
-    }
+	public static void crear(Persona p) throws SQLException {
+		String sentenciaSQL = "INSERT INTO Persona (cedula, nombre, apellido) VALUES (?, ?, ?)";
+		try (Connection conexion = Conexion.getConexion();
+			 PreparedStatement consulta = conexion.prepareStatement(sentenciaSQL)) {
+			consulta.setString(1, p.getCedula());
+			consulta.setString(2, p.getNombre());
+			consulta.setString(3, p.getApellido());
+			consulta.executeUpdate();
+		}
+	}
 
-    public static boolean eliminar(Integer id) throws SQLException {
-        // TODO Piero: DELETE WHERE id = ?; true si se eliminó una fila.
-        throw new UnsupportedOperationException("Pendiente: eliminar persona");
-    }
+	public static boolean eliminar(Integer id) throws SQLException {
+		String sql = "DELETE FROM Persona WHERE id = ?";
+		try (Connection conexion = Conexion.getConexion();
+			 PreparedStatement consulta = conexion.prepareStatement(sql)) {
+			consulta.setInt(1, id);
+			return consulta.executeUpdate() > 0;
+		}
+	}
 }
