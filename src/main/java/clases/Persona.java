@@ -89,15 +89,45 @@ public class Persona implements Serializable {
 	    return personas;
 	}
 
-    public static Persona getById(Integer id) throws SQLException {
-        // TODO Mau: SELECT WHERE id = ?; devolver null si no existe.
-        throw new UnsupportedOperationException("Pendiente: buscar persona");
-    }
+	public static Persona getById(Integer id) throws SQLException {
+	    String sql = "SELECT id, cedula, nombre, apellido FROM Persona WHERE id = ?";
 
-    public static boolean update(Persona p) throws SQLException {
-        // TODO Mau: UPDATE WHERE id = ?; true si existe, false si no existe.
-        throw new UnsupportedOperationException("Pendiente: actualizar persona");
-    }
+	    try (Connection conexion = Conexion.getConexion();
+	         PreparedStatement consulta = conexion.prepareStatement(sql)) {
+	        consulta.setInt(1, id);
+
+	        try (ResultSet resultado = consulta.executeQuery()) {
+	            if (resultado.next()) {
+	                return new Persona(
+	                        resultado.getInt("id"),
+	                        resultado.getString("cedula"),
+	                        resultado.getString("nombre"),
+	                        resultado.getString("apellido")
+	                );
+	            }
+	            return null;
+	        }
+	    }
+	}
+
+	public static boolean update(Persona p) throws SQLException {
+	    String sql = "UPDATE Persona SET cedula = ?, nombre = ?, apellido = ? WHERE id = ?";
+
+	    try (Connection conexion = Conexion.getConexion();
+	         PreparedStatement consulta = conexion.prepareStatement(sql)) {
+	        consulta.setString(1, p.getCedula());
+	        consulta.setString(2, p.getNombre());
+	        consulta.setString(3, p.getApellido());
+	        consulta.setInt(4, p.getId());
+
+	        if (consulta.executeUpdate() > 0) {
+	            return true;
+	        }
+	    }
+
+	    // Guardar los mismos datos puede devolver 0 filas modificadas.
+	    return getById(p.getId()) != null;
+	}
 
     public static void crear(Persona p) throws SQLException {
         String sentenciaSQL = "INSERT INTO Persona (cedula, nombre, apellido) VALUES (?, ?, ?)";
