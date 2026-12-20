@@ -16,13 +16,13 @@
 
 <form method="POST" action="CrearPersona">
 	<label for="cedula">Cedula :</label>
-	<input type="text" id="cedula" name="cedula" required maxlength="10" pattern="[0-9]{10}" title="Ingrese exactamente 10 dígitos numéricos"><br><br>
+	<input type="text" id="cedula" name="cedula" value="<c:out value='${cedula}'/>" required maxlength="10" pattern="[0-9]{10}" title="Ingrese exactamente 10 dígitos numéricos"><br><br>
 
 	<label for="nombre">Nombre :</label>
-	<input type="text" id="nombre" name="nombre" required maxlength="100" pattern="[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+" title="Ingrese una sola palabra con la primera letra en mayúscula y el resto en minúscula (ej. Juan)"><br><br>
+	<input type="text" id="nombre" name="nombre" value="<c:out value='${nombre}'/>" required maxlength="100" pattern="[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+" title="Ingrese una sola palabra con la primera letra en mayúscula y el resto en minúscula (ej. Juan)"><br><br>
 
 	<label for="apellido">Apellido :</label>
-	<input type="text" id="apellido" name="apellido" required maxlength="100" pattern="[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+" title="Ingrese una sola palabra con la primera letra en mayúscula y el resto en minúscula (ej. Pérez)"><br><br>
+	<input type="text" id="apellido" name="apellido" value="<c:out value='${apellido}'/>" required maxlength="100" pattern="[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+" title="Ingrese una sola palabra con la primera letra en mayúscula y el resto en minúscula (ej. Pérez)"><br><br>
 
 	<input type="submit" value="Guardar"/>
 	<a href="listar">Cancelar</a>

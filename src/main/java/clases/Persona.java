@@ -128,6 +128,37 @@ public class Persona implements Serializable {
 	    // Guardar los mismos datos puede devolver 0 filas modificadas.
 	    return getById(p.getId()) != null;
 }
+
+	public static String validar(String cedula, String nombre, String apellido) {
+		if (cedula == null || cedula.isBlank()
+				|| nombre == null || nombre.isBlank()
+				|| apellido == null || apellido.isBlank()) {
+			return "Todos los campos son obligatorios.";
+		}
+
+		cedula = cedula.trim();
+		nombre = nombre.trim();
+		apellido = apellido.trim();
+
+		if (!cedula.matches("[0-9]{10}")) {
+			return "La cédula debe tener 10 dígitos numéricos.";
+		}
+		if (nombre.length() > 100) {
+			return "El nombre no puede tener más de 100 caracteres.";
+		}
+		if (apellido.length() > 100) {
+			return "El apellido no puede tener más de 100 caracteres.";
+		}
+		if (!nombre.matches("[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+")) {
+			return "El nombre debe ser una sola palabra con inicial en mayúscula (ej. Juan).";
+		}
+		if (!apellido.matches("[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+")) {
+			return "El apellido debe ser una sola palabra con inicial en mayúscula (ej. Pérez).";
+		}
+
+		return null;
+	}
+
 	public static void crear(Persona p) throws SQLException {
 		String sentenciaSQL = "INSERT INTO Persona (cedula, nombre, apellido) VALUES (?, ?, ?)";
 		try (Connection conexion = Conexion.getConexion();
